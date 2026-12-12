@@ -7,9 +7,11 @@ class FloatOverflow(Exception):       #tasma durumu icin
     pass
 
 
-def decode(b):                       #sayiyi parcalar (isaret, us, mantis), b=bayt
-
-    return
+def decode(b):                       #sayiyi parcalar, b=bayt
+    sign = (b >> 7) & 1
+    exp = (b >> 4) & 7
+    mant = b & 15
+    return sign, exp, mant
 
 def encode(sign, exp, mant):        #sayiyi birlestir
     return

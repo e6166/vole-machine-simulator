@@ -14,7 +14,7 @@ def decode(b):                       #sayiyi parcalar, b=bayt
     return sign, exp, mant
 
 def encode(sign, exp, mant):        #sayiyi birlestir
-    return
+    return (sign << 7) | (exp << 4) | mant
 
 def to_float(b):                    #sadece f komutunda x=3 yazdirmak icin
     return
@@ -45,5 +45,4 @@ def fadd(x,y):                             #8 bitlik kayan nokta baytlari
          raise FloatOverflow()
     if exp < 0:
         return 0
-    return encode(sign, exp, mant)
-    
+    return encode(sign, exp, mant)     

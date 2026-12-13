@@ -17,7 +17,11 @@ def encode(sign, exp, mant):        #sayiyi birlestir
     return (sign << 7) | (exp << 4) | mant
 
 def to_float(b):                    #sadece f komutunda x=3 yazdirmak icin
-    return
+    sign, exp, mant = decode(b)
+    value =  math.ldexp(mant, exp - 8)
+    if sign:
+        value = -value
+    return value
 
 def fadd(x,y):                             #8 bitlik kayan nokta baytlari   
     sign_x, exp_x, mant_x = decode(x)    # isaret, saklanan us (0-7), mantis (0-15)

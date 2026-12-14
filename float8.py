@@ -1,30 +1,30 @@
 #float8 dosyasi
-#1 isaret biti 3 us biti 4 mantis = s eee mmmm /sign/exponent/mantissa
+#1 isaret biti 3 us biti 4 mantis = sign/exponent/mantissa
 
 import math
 
-class FloatOverflow(Exception):       #tasma durumu icin
+class FloatOverflow(Exception):                  #tasma durumu icin
     pass
 
 
-def decode(b):                       #sayiyi parcalar, b=bayt
+def decode(b):                                   #sayiyi parcalar, b=bayt
     sign = (b >> 7) & 1
     exp = (b >> 4) & 7
     mant = b & 15
     return sign, exp, mant
 
-def encode(sign, exp, mant):        #sayiyi birlestir
+def encode(sign, exp, mant):                     #sayiyi birlestir
     return (sign << 7) | (exp << 4) | mant
 
-def to_float(b):                    #sadece f komutunda x=3 yazdirmak icin
+def to_float(b):                                #sadece f komutunda x=3 yazdirmak icin
     sign, exp, mant = decode(b)
     value =  math.ldexp(mant, exp - 8)
-    if sign:
+    if sign == 1 and value != 0:
         value = -value
     return value
 
-def fadd(x,y):                             #8 bitlik kayan nokta baytlari   
-    sign_x, exp_x, mant_x = decode(x)    # isaret, saklanan us (0-7), mantis (0-15)
+def fadd(x,y):                                #8 bitlik kayan nokta baytlari   
+    sign_x, exp_x, mant_x = decode(x)         # isaret, saklanan us (0-7), mantis (0-15)
     sign_y, exp_y, mant_y = decode(y)
     exp_min = min(exp_x, exp_y)
     aligned_x = mant_x << (exp_x - exp_min)         #mantisi hizala
@@ -37,7 +37,7 @@ def fadd(x,y):                             #8 bitlik kayan nokta baytlari
     if total == 0:
         return 0
     sign = 1 if total < 0 else 0
-    mag = abs(total)                              # mag = magnitude= mutlak degeri  > adini degistirebilirsin
+    mag = abs(total)                              # mag = magnitude= mutlak deger
         # Normalleştir: en anlamlı bit mantisin 1. biti olsun, kes (yuvarlama yok)
     length = mag.bit_length()
     if length > 4:

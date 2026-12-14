@@ -1,0 +1,6 @@
+; kesme testi: 4.5 + 1.25 = 5.75 -> kesilerek 5.5
+00: 2079   ; R0 <- 79 (4.5)
+02: 215A   ; R1 <- 5A (1.25)
+04: 6201   ; R2 <- R0 + R1 (kayan nokta)
+06: F203   ; R2'yi kayan nokta olarak yazdir
+08: C000

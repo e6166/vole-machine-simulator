@@ -66,12 +66,16 @@ class Memory:
                     valid_entries.append((addr, val_str))
 
         except OSError as e:
-            print(f"File error: {e}")
+            print("LOAD ERRORS:")
+            print(f"  File error: {e}")
+            print("1 error(s) found. Program not run.")
             return False
 
         if errors:
+            print("LOAD ERRORS:")
             for err in errors:
-                print(err)
+                print(f"  {err}")
+            print(f"{len(errors)} error(s) found. Program not run.")
             return False
 
         # Belleği sıfırla ve geçerli kayıtları yerleştir
@@ -152,5 +156,7 @@ class Memory:
                 raise ValueError("INVALID_INSTRUCTION")
             trace_note = f"OUTPUT {output_line}"
 
+        else:
+            raise ValueError("INVALID_INSTRUCTION")
+
         return trace_note, output_line
-        

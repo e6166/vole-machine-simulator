@@ -2,8 +2,7 @@ from float8 import fadd, FloatOverflow
 
 
 class CPU:
-    """VOLE işlemci çekirdeği; vole.py arayüzüyle uyumludur."""
-
+    
     def __init__(self, memory, registers=None, float_to_str_fn=None):
         self.memory = memory
         self.registers = registers if registers is not None else [0] * 16

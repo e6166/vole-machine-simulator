@@ -1,0 +1,6 @@
+; FLOAT OVERFLOW testi: 3 + 5 = 8 
+00: 206C   ; R0 <- 3'un baytı
+02: 217A   ; R1 <- 5'in baytı
+04: 6201   ; R2 <- R0 + R1  
+06: F203
+08: C000

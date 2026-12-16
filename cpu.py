@@ -2,7 +2,7 @@ from float8 import fadd, FloatOverflow
 
 
 class CPU:
-    """İşlemci komutlarını çalıştırır."""
+    """VOLE işlemci komutlarını çalıştıran CPU sınıfı."""
 
     def __init__(self, memory, registers=None, float_to_str_fn=None):
         self.memory = memory
@@ -24,21 +24,21 @@ class CPU:
         a = (instruction >> 8) & 0xF
         b = (instruction >> 4) & 0xF
         c = instruction & 0xF
+        address = (b << 4) | c
 
-        if op in (1, 2, 3):
-            address = (b << 4) | c
-            return {
-                1: f"LOAD {self._reg(a)} <- [{address:02X}]",
-                2: f"LOAD {self._reg(a)} <- {address:02X}",
-                3: f"STORE [{address:02X}] <- {self._reg(a)}",
-            }[op]
+        if op == 1:
+            return f"LOAD {self._reg(a)} <- [{address:02X}]"
+        if op == 2:
+            return f"LOAD {self._reg(a)} <- {address:02X}"
+        if op == 3:
+            return f"STORE [{address:02X}] <- {self._reg(a)}"
         if op == 4:
-            # 4 0RS: R yazmacını S yazmacına kopyala.
+            # 4 0RS: R yazmacındaki değeri S yazmacına kopyala.
             return f"MOVE {self._reg(c)} <- {self._reg(b)}"
         if op == 5:
             return f"ADD {self._reg(a)} <- {self._reg(b)} + {self._reg(c)}"
         if op == 6:
-            return f"FLOAT ADD {self._reg(a)} <- {self._reg(b)} + {self._reg(c)}"
+            return f"FADD {self._reg(a)} <- {self._reg(b)} + {self._reg(c)}"
         if op == 7:
             return f"OR {self._reg(a)} <- {self._reg(b)} OR {self._reg(c)}"
         if op == 8:
@@ -48,22 +48,19 @@ class CPU:
         if op == 0xA:
             return f"ROTATE {self._reg(a)} RIGHT {c}"
         if op == 0xB:
-            return f"JUMP {b:X}{c:X}"
+            return f"JUMP {address:02X}"
         if op == 0xC:
             return "HALT"
         if op == 0xD:
-            # D R0S: R <- [S]
             return f"LOAD {self._reg(a)} <- [{self._reg(c)}]"
         if op == 0xE:
-            # E R0S: [S] <- R
             return f"STORE [{self._reg(c)}] <- {self._reg(a)}"
         if op == 0xF:
-            # F R0X: R yazmacını seçilen biçimde yazdır.
-            modes = {0: "HEX", 1: "SIGNED", 2: "ASCII", 3: "FLOAT"}
+            modes = {0: "hex", 1: "signed", 2: "char", 3: "float"}
             mode = modes.get(c)
             if mode is None:
                 return "INVALID INSTRUCTION"
-            return f"OUTPUT {self._reg(a)} ({mode})"
+            return f"OUT {self._reg(a)} as {mode}"
         return "INVALID INSTRUCTION"
 
     def _execute(self, instruction):
@@ -138,7 +135,7 @@ class CPU:
 
         elif op == 0xC:
             self.halt_reason = "HALT"
-            note = "PROGRAM HALTED"
+            note = "HALT"
             return note, True
 
         else:
@@ -147,8 +144,32 @@ class CPU:
 
         return note, False
 
-    def run(self, trace=False):
-        self.pc = 0
+    def _trace_effect(self, opcode, a, b, c, output):
+        """Videodaki trace tablosunun etki sütununu üretir."""
+        if opcode == 0xC:
+            return ""
+        if opcode == 0xF:
+            return f"output: {output}" if output is not None else ""
+        if opcode == 0x3:
+            address = (b << 4) | c
+            return f"[{address:02X}]={self.registers[a] & 0xFF:02X}"
+        if opcode == 0xD:
+            address = self.registers[c] & 0xFF
+            return f"{self._reg(a)}={self.registers[a] & 0xFF:02X}"
+        if opcode == 0xE:
+            address = self.registers[c] & 0xFF
+            value = self.registers[a] & 0xFF
+            return f"[{address:02X}]={value:02X}"
+        if opcode == 0x4:
+            return f"{self._reg(c)}={self.registers[c] & 0xFF:02X}"
+        if opcode in (0x5, 0x6, 0x7, 0x8, 0x9, 0xA):
+            return f"{self._reg(a)}={self.registers[a] & 0xFF:02X}"
+        if opcode == 0x1 or opcode == 0x2:
+            return f"{self._reg(a)}={self.registers[a] & 0xFF:02X}"
+        return ""
+
+    def run(self, trace=False, start=0):
+        self.pc = start & 0xFF
         self.steps = 0
         self.outputs = []
         self.trace_entries = []
@@ -179,9 +200,15 @@ class CPU:
                     halted = True
 
             if trace:
+                opcode = (instruction >> 12) & 0xF
+                a = (instruction >> 8) & 0xF
+                b = (instruction >> 4) & 0xF
+                c = instruction & 0xF
+                output_value = self.outputs[-1] if opcode == 0xF and self.outputs else None
+                effect = self._trace_effect(opcode, a, b, c, output_value)
                 self.trace_entries.append(
-                    f"Step {self.steps} | PC={instruction_pc:02X} | "
-                    f"IR={instruction:04X} | {decoded} | {note}"
+                    f"{self.steps:>4} {instruction_pc:02X} "
+                    f"{instruction:04X} {decoded:<22} {effect}".rstrip()
                 )
 
             if halted:

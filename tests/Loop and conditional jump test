@@ -1,0 +1,9 @@
+00: 2000 ; R0 <- 00
+02: 21FE ; R1 <- FE
+04: 2201 ; R2 <- 01
+06: 5112 ; R1 <- R1 + R2
+08: B10E ; if R1 == R0 jump to 0E
+0A: B006 ; jump to 06
+0C: C000
+0E: F101 ; print R1 as signed decimal
+10: C000 ; HALT

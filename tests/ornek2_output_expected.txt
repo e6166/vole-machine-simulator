@@ -1,0 +1,11 @@
+OUTPUT:
+  1.5
+  5C
+  H
+  i
+  -10
+FINAL STATE:
+  HALT at PC=16 after 12 steps
+  R0=00 R1=48 R2=58 R3=5C R4=48 R5=69 R6=F6 R7=00
+  R8=00 R9=00 RA=00 RB=00 RC=00 RD=00 RE=00 RF=00
+  Changed memory: none

@@ -1,0 +1,4 @@
+LOAD ERRORS:
+  Line 4: invalid hex value '04: 52G1'
+  Line 5: missing ':' in '06 3280'
+2 error(s) found. Program not run.

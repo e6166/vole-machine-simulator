@@ -1,0 +1,28 @@
+Beklenen çalışma:
+
+1. R0 = 00
+2. R1 = FE (-2)
+3. R2 = 01
+4. İlk toplama: FE + 01 = FF (-1)
+5. R1, R0’a eşit olmadığı için atlama gerçekleşmez.
+6. İkinci toplama: FF + 01 = 00
+7. R1, R0’a eşit olduğu için 0E adresine atlanır.
+8. R1 ekrana yazdırılır.
+
+Beklenen OUTPUT:
+
+OUTPUT:
+0
+
+Beklenen FINAL STATE:
+
+R0 = 00
+R1 = 00
+R2 = 01
+
+Diğer yazmaçlar = 00
+
+Program durumu: HALT
+HALT adresi: 10
+
+Sonuç: TEST PASSED

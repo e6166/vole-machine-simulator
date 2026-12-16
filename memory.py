@@ -32,7 +32,7 @@ class Memory:
             return False
 
         try:
-            text = raw_bytes.decode("utf-8")
+            text = raw_bytes.decode("utf-8-sig")
         except UnicodeDecodeError as e:
             print("LOAD ERRORS:")
             print(f"  File encoding error: {e}")
@@ -136,7 +136,7 @@ class Memory:
                 signed_val = val - 256 if val >= 128 else val
                 output_line = str(signed_val)
             elif mode == 2:
-                output_line = chr(val)
+                output_line = chr(val) if 32 <= val < 127 else "."
             elif mode == 3:
                 if float_to_str_fn is not None:
                     output_line = str(float_to_str_fn(val))

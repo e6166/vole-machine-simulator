@@ -1,0 +1,7 @@
+00: 207F ; R0 <- 7F
+02: 2101 ; R1 <- 01
+04: 5201 ; R2 <- R0 + R1
+06: 5312 ; R3 <- R1 + R2
+08: F201 ; print R2 as signed decimal
+0A: F301 ; print R3 as signed decimal
+0C: C000 ; HALT

@@ -2,7 +2,8 @@ from float8 import fadd, FloatOverflow
 
 
 class CPU:
-    
+    """İşlemci komutlarını çalıştırır."""
+
     def __init__(self, memory, registers=None, float_to_str_fn=None):
         self.memory = memory
         self.registers = registers if registers is not None else [0] * 16
@@ -25,11 +26,15 @@ class CPU:
         c = instruction & 0xF
 
         if op in (1, 2, 3):
-            return {1: f"LOAD {self._reg(a)} <- [${b:X}{c:X}]",
-                    2: f"LOAD {self._reg(a)} <- {b:X}{c:X}",
-                    3: f"STORE [${b:X}{c:X}] <- {self._reg(a)}"}[op]
+            address = (b << 4) | c
+            return {
+                1: f"LOAD {self._reg(a)} <- [{address:02X}]",
+                2: f"LOAD {self._reg(a)} <- {address:02X}",
+                3: f"STORE [{address:02X}] <- {self._reg(a)}",
+            }[op]
         if op == 4:
-            return f"MOVE {self._reg(b)} <- {self._reg(c)}"
+            # 4 0RS: R yazmacını S yazmacına kopyala.
+            return f"MOVE {self._reg(c)} <- {self._reg(b)}"
         if op == 5:
             return f"ADD {self._reg(a)} <- {self._reg(b)} + {self._reg(c)}"
         if op == 6:
@@ -46,8 +51,19 @@ class CPU:
             return f"JUMP {b:X}{c:X}"
         if op == 0xC:
             return "HALT"
-        if op in (0xD, 0xE, 0xF):
-            return f"MEMORY OPERATION {op:X}"
+        if op == 0xD:
+            # D R0S: R <- [S]
+            return f"LOAD {self._reg(a)} <- [{self._reg(c)}]"
+        if op == 0xE:
+            # E R0S: [S] <- R
+            return f"STORE [{self._reg(c)}] <- {self._reg(a)}"
+        if op == 0xF:
+            # F R0X: R yazmacını seçilen biçimde yazdır.
+            modes = {0: "HEX", 1: "SIGNED", 2: "ASCII", 3: "FLOAT"}
+            mode = modes.get(c)
+            if mode is None:
+                return "INVALID INSTRUCTION"
+            return f"OUTPUT {self._reg(a)} ({mode})"
         return "INVALID INSTRUCTION"
 
     def _execute(self, instruction):
@@ -66,9 +82,9 @@ class CPU:
             if output is not None:
                 self.outputs.append(output)
 
-        elif op == 4:  # 4 0RS: R <- S
-            self.registers[b] = self.registers[c] & 0xFF
-            note = f"{self._reg(b)} <- {self.registers[b]:02X}"
+        elif op == 4:  # 4 0RS: R yazmacını S yazmacına kopyala
+            self.registers[c] = self.registers[b] & 0xFF
+            note = f"{self._reg(c)} <- {self.registers[c]:02X}"
 
         elif op == 5:  # 5 RST: signed addition, keep low byte
             x = self.registers[b] & 0xFF

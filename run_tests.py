@@ -9,11 +9,10 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 VOLE = os.path.join(ROOT, "vole.py")
-TIMEOUT = 10  # saniye
+TIMEOUT = 10  # sure siniri (saniye)
 
 
-def find_tests():
-     #ad, program_dosyasi, beklenen_dosyasi) uclulerini dondurur.
+def find_tests():                           #test adi, program_dosyasi, beklenen_dosyasi uclulerini doldurur.
     tests = []
     for name in sorted(os.listdir(HERE)):
         for suffix in ("_expected.txt", "_expected"):
@@ -29,8 +28,7 @@ def find_tests():
     return tests
 
 
-def normalize(text):
-    #Satir sonu ve satir sonu bosluk farklarini yok say.
+def normalize(text):                                              # Satir sonu (\r\n) ve sondaki bosluk/bos satir farklarini temizleyip satir listesine cevirir   
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     lines = [line.rstrip() for line in text.split("\n")]
     while lines and lines[-1] == "":
@@ -38,13 +36,12 @@ def normalize(text):
     return lines
 
 
-def read_file(path):
+def read_file(path):                                                # Dosyalari UTF-8 olarak (bozuk karakter varsa hata vermeden) okur
     with open(path, encoding="utf-8", errors="replace") as f:
         return f.read()
 
 
-def get_args(program_path):
-    #Programdaki '; ARGS: ...' satirindan komut satiri secenekleri.
+def get_args(program_path):                                        # Program dosyasindan komut satiri argumanlarini (ARGS) okur
     for line in read_file(program_path).splitlines():
         s = line.strip()
         if s.startswith(";") and "ARGS:" in s:
@@ -63,8 +60,7 @@ def run_simulator(program_path, args):
 
 def owner_of(name):
     m = re.match(r"test_([a-z])\d", name)
-    return m.group(1).upper() if m else "Odev ornegi"
-
+    return m.group(1).upper() if m else "Ornek program"
 
 def run_test(name, program, expected_file):
     #(sonuc, ayrinti_satirlari) dondurur; sonuc PASS veya FAIL.
@@ -98,7 +94,7 @@ def write_report(results):
     print(f"Rapor yazildi: {path}")
 
 
-def main():
+def main():                                                  #dosya bulma, test calistirma, rapor yazma
     tests = find_tests()
     if not tests:
         print("tests/ icinde hic *_expected dosyasi bulunamadi.")
